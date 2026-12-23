@@ -12,7 +12,7 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Unzip & auto-patch SDK 36 + imports
+      - name: Unzip & auto-patch SDK 36 + imports + OpeningBook
         run: |
           unzip -o "*.zip" -d extracted
           GRADLE_FILE=$(find extracted -path "*/app/build.gradle.kts" | head -n 1)
@@ -22,6 +22,16 @@ jobs:
           if [ -n "$AUTH_FILE" ] && ! grep -q "graphics.Color" "$AUTH_FILE"; then
             sed -i 's/import androidx.compose.ui.graphics.Brush/import androidx.compose.ui.graphics.Brush\nimport androidx.compose.ui.graphics.Color/' "$AUTH_FILE"
           fi
+          OB_FILE=$(find extracted -name "OpeningBook.kt" | head -n 1)
+          python3 -c '
+          import sys
+          p = sys.argv[1]
+          txt = open(p, encoding="utf-8").read()
+          txt = txt.replace("[Event \"Royal Chess Match\"]", "[Event \\\"Royal Chess Match\\\"]")
+          txt = txt.replace("[White \"$white\"]", "[White \\\"$white\\\"]")
+          txt = txt.replace("[Black \"$black\"]", "[Black \\\"$black\\\"]")
+          open(p, "w", encoding="utf-8").write(txt)
+          ' "$OB_FILE"
 
       - name: Set up JDK 17
         uses: actions/setup-java@v4
